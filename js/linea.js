@@ -93,8 +93,9 @@ window.Linea = function (quieto) {
   }
   function pedir() { if (!cuadro) cuadro = requestAnimationFrame(paso); }
   addEventListener("scroll", pedir, { passive: true });
-  addEventListener("resize", function () { tramos.forEach(medir); pedir(); });
-  if (d.fonts) d.fonts.ready.then(function () { tramos.forEach(medir); pedir(); });
+  function todo() { tramos.forEach(medir); pedir(); }
+  addEventListener("resize", todo); addEventListener("load", todo); // si el CSS llega tarde, se vuelve a medir
+  if (d.fonts) d.fonts.ready.then(todo);
 
   return {
     anadir: anadir, pedir: pedir, trazar: trazar, capa: function (s) { return capa(lienzo(s)); }, dibujar: dibujar, encender: encender, tramos: tramos,

@@ -88,7 +88,7 @@
   }
   abrir(0);
   function reabrir() { abrir(abierto); }
-  addEventListener("resize", reabrir); if (d.fonts) d.fonts.ready.then(reabrir);
+  addEventListener("resize", reabrir); addEventListener("load", reabrir); if (d.fonts) d.fonts.ready.then(reabrir);
 
   /* ======================= cuatro preguntas ======================= */
   C.preguntas.forEach(function (x) { var p = el("div", "par"); p.appendChild(el("dt", "", x.p)); p.appendChild(el("dd", "", x.r)); $(".preguntas dl").appendChild(p); });
@@ -246,7 +246,7 @@
   }
   function encenderLobulo(f) { lm = f; if (!lt) return; if (quieto.matches) lf = lm; if (!lr) lr = requestAnimationFrame(pasoLobulo); }
   function pasoLobulo() { lr = 0; lf += (lm - lf) * .055; if (Math.abs(lm - lf) < .002) lf = lm; else lr = requestAnimationFrame(pasoLobulo); linea.encender(lc, lf * lt.L, lt.L); }
-  new ResizeObserver(medirLobulo).observe(lob); medirLobulo();
+  new ResizeObserver(medirLobulo).observe(lob); addEventListener("load", medirLobulo); addEventListener("resize", medirLobulo); medirLobulo();
   irPaso(0);
 
   /* ======================= el recorrido de la línea ======================= */
@@ -262,8 +262,8 @@
   });
   trHero.espera = performance.now() + 1150; // primero el monograma; luego la luz sale de él
   linea.anadir($(".consulta"), function (a) {
-    var n = $(".lobulo-foto"), e2 = getComputedStyle(n), f = a.caja(n), g = parseFloat(e2.getPropertyValue("--hueco")) * 16 + 3;
-    return [tallo(a), lobulo(a, f.y - g, f.b + g, f.d + g, parseFloat(e2.borderTopRightRadius) + g)];
+    var n = $(".lobulo-foto"), e2 = getComputedStyle(n), f = a.caja(n), g = (parseFloat(e2.getPropertyValue("--hueco")) || 0) * 16 + 3;
+    return [tallo(a), lobulo(a, f.y - g, f.b + g, f.d + g, (parseFloat(e2.borderTopRightRadius) || 0) + g)];
   });
   trPreocupa = linea.anadir($(".preocupa"), function (a) {
     var li = casos[abierto], c = a.caja(li), L = a.caja(lista), meta, k = quieto.matches || !marco ? 1 : .11, r = CURVA() * .7;
