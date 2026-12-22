@@ -73,34 +73,58 @@
     v2.appendChild(el("dt", "", "Quién lo valora")); v2.appendChild(el("dd", "", c.valora));
     dl.appendChild(a); dl.appendChild(v2); w.appendChild(dl); det.appendChild(w); h.appendChild(b); li.appendChild(h); li.appendChild(det); lista.appendChild(li);
     casos.push(li);
-    b.addEventListener("click", function () { var y = li.getBoundingClientRect().top; if (trPreocupa) trPreocupa.trazos[1].fijo = true; abrir(i); if (!ancho.matches) centrar(li, y); });
-    b.addEventListener("focus", function () { if (ancho.matches && b.matches(":focus-visible")) abrir(i); });
-    var espera; li.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && ancho.matches) espera = setTimeout(function () { abrir(i); }, 110); });
+    b.addEventListener("click", function () { elegir(i); });
+    b.addEventListener("focus", function () { if (ancho.matches && b.matches(":focus-visible")) elegir(i); });
+    var espera; li.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && ancho.matches) espera = setTimeout(function () { elegir(i); }, 110); });
     li.addEventListener("pointerleave", function () { clearTimeout(espera); });
   });
-  var abierto = 0, marco = null, trPreocupa = null;
+  var abierto = 0, trPreocupa = null;
   function abrir(n) {
     abierto = n;
     casos.forEach(function (li, i) { li.classList.toggle("abierta", i === n); $("button", li).setAttribute("aria-expanded", i === n); });
     var li = casos[n], alto = $(".detalle", li).firstChild.offsetHeight, tope = lista.offsetHeight;
     li.style.setProperty("--sube", lim(li.offsetTop, 0, Math.max(tope - alto, 0)) - li.offsetTop + "px");
-    if (trPreocupa) linea.seguir(trPreocupa, 1100);
   }
-  // en el móvil, la pantalla acompaña a la ficha mientras se abre y la deja centrada
-  var cuadroC = 0;
-  function centrar(li, y0) {
-    cancelAnimationFrame(cuadroC);
-    var dura = quieto.matches ? 120 : 900, t0 = 0;
-    cuadroC = requestAnimationFrame(function f(t) {
-      if (!t0) t0 = t;
-      var k = lim((t - t0) / dura, 0, 1), e = quieto.matches ? 1 : 1 - Math.pow(1 - k, 3), r = li.getBoundingClientRect();
-      scrollBy({ top: r.top - mez(y0, Math.max((innerHeight - r.height) / 2, 76), e), behavior: "instant" }); // 76: alto de la cabecera
-      cuadroC = k < 1 ? requestAnimationFrame(f) : 0;
-    });
+  // En el móvil la lista se coloca de una vez en su sitio final, con la ficha centrada, y lo que se ve es un único
+  // recorrido desde donde estaba cada cosa (transform: lo mueve el compositor, sin pelearse con el scroll del teléfono).
+  // La luz no se arrastra por encima de los textos: se apaga en la ficha anterior y se dibuja en la nueva.
+  var MUEVE = { duration: 720, easing: "cubic-bezier(.35, 0, .1, 1)" }, moviendo = [], esperaA = 0;
+  function alto0(n) { return n.getBoundingClientRect().top; }
+  function elegir(n) {
+    clearTimeout(esperaA);
+    if (ancho.matches) { // en escritorio no se mueve nada: solo cambia la luz
+      if (n === abierto) return;
+      abrir(n); if (quieto.matches) return linea.medir(trPreocupa);
+      linea.apagar(trPreocupa, 1, 150);
+      esperaA = setTimeout(function () { linea.renacer(trPreocupa, 1, 0); }, 150);
+      return;
+    }
+    if (quieto.matches || n === abierto) return colocar(n);
+    casos.forEach(function (li, i) { li.classList.toggle("elegida", i === n); });
+    $(".detalle", casos[abierto]).animate([{ opacity: 0 }], { duration: 150, fill: "forwards" });
+    linea.apagar(trPreocupa, 1, 150);
+    esperaA = setTimeout(function () { colocar(n); }, 150);
   }
-  ["touchstart", "wheel"].forEach(function (n) { addEventListener(n, function () { cancelAnimationFrame(cuadroC); }, { passive: true }); }); // si mueves tú, mandas tú
+  function colocar(n) {
+    var li = casos[n], otra = n !== abierto, sec = $(".preocupa"), piezas = casos.concat($(".fin", sec), sec.nextElementSibling, sec), antes = piezas.map(alto0);
+    moviendo.forEach(function (a) { a.cancel(); }); moviendo = [];
+    casos.forEach(function (c) { c.classList.remove("elegida"); $(".detalle", c).getAnimations().forEach(function (a) { if (!(window.CSSTransition && a instanceof CSSTransition)) a.cancel(); }); });
+    abrir(n);
+    var r = li.getBoundingClientRect();
+    scrollBy({ top: r.top - Math.max((innerHeight - r.height) / 2, 76), behavior: "instant" }); // 76: alto de la cabecera
+    if (quieto.matches) return linea.medir(trPreocupa);
+    if (otra) linea.renacer(trPreocupa, 1, 140);
+    var ahora = piezas.map(alto0), todo = antes[piezas.length - 1] - ahora[piezas.length - 1]; // la página entera va con la sección; cada pieza añade solo su diferencia
+    function mover(q, y) { if (Math.abs(y) > .5) moviendo.push(q.animate([{ transform: "translateY(" + y + "px)" }, { transform: "none" }], MUEVE)); }
+    mover($("main"), todo);
+    piezas.forEach(function (q, i) { mover(q, antes[i] - ahora[i] - todo); });
+    mover(trPreocupa.trazos[1].capa.svg, antes[n] - ahora[n] - todo); // el marco viaja con su ficha
+    if (!otra) return;
+    var det = $(".detalle", li);
+    moviendo.push(det.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], MUEVE), det.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, delay: 160, fill: "backwards" }));
+  }
   abrir(0);
-  function reabrir() { abrir(abierto); }
+  function reabrir() { abrir(abierto); if (trPreocupa) linea.medir(trPreocupa); }
   addEventListener("resize", reabrir); addEventListener("load", reabrir); if (d.fonts) d.fonts.ready.then(reabrir);
 
   /* ======================= cuatro preguntas ======================= */
@@ -285,13 +309,12 @@
     return [tallo(a), lobulo(a, f.y - g, f.b + g, f.d + g, (parseFloat(e2.borderTopRightRadius) || 0) + g)];
   });
   trPreocupa = linea.anadir($(".preocupa"), function (a) {
-    var li = casos[abierto], c = a.caja(li), L = a.caja(lista), meta, k = quieto.matches || !marco ? 1 : .11, r = CURVA() * .7;
-    if (ancho.matches) { var e2 = a.caja($(".detalle", li).firstChild); meta = [c.y, c.b, Math.min(e2.y, c.y), Math.max(e2.b, c.b), L.x + L.w * .475, L.d]; }
-    else meta = [c.y, c.b, c.y, c.b, a.W / 2, a.W - 12];
-    marco = marco ? marco.map(function (v, i) { return Math.abs(meta[i] - v) < .4 ? meta[i] : v + (meta[i] - v) * k; }) : meta;
-    var q = marco;
+    var li = casos[abierto], c = a.caja(li), L = a.caja(lista), q, r = CURVA() * .7;
+    if (ancho.matches) { var e2 = a.caja($(".detalle", li).firstChild); q = [c.y, c.b, Math.min(e2.y, c.y), Math.max(e2.b, c.b), L.x + L.w * .475, L.d]; }
+    else { c.y = L.y + li.offsetTop; c.b = c.y + li.offsetHeight; q = [c.y, c.b, c.y, c.b, a.W / 2, a.W - 12]; } // offsetTop: sin contar el recorrido
     return [tallo(a), [[a.riel, q[0]], [q[4], q[0], 20], [q[4], q[2], 20], [q[5], q[2], r], [q[5], q[3], r], [q[4], q[3], 20], [q[4], q[1], 20], [a.riel, q[1]]]];
   });
+  linea.separar(trPreocupa, 1);
   linea.anadir($(".quien"), function (a) {
     var p = [tallo(a)], antesX = 0;
     $$(".persona").forEach(function (n) { // el segundo lóbulo nace del primero: comparten la barra del medio

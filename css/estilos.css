@@ -214,7 +214,8 @@ section > :not(.linea), .fachada > :not(.linea), .donde-texto > :not(.linea), .p
 .caso { position: relative; }
 .caso button { display: block; width: 100%; padding: .8rem 1rem .85rem 0; font-size: var(--t2); font-weight: 500; letter-spacing: -.026em; line-height: 1.08; color: #9ba4a6; transition: color .7s var(--suave); }
 .caso h3 { letter-spacing: 0; }
-.caso.abierta button, .caso button:hover { color: var(--blanco); }
+.caso.abierta button, .caso.elegida button { color: var(--blanco); }
+@media (hover: hover) { .caso button:hover { color: var(--blanco); } }
 .caso button:focus-visible { outline-offset: -2px; box-shadow: none; }
 .detalle { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .8s var(--suave), opacity .4s linear, visibility 0s .8s; }
 .caso.abierta .detalle { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .8s var(--suave), opacity .8s .15s linear, visibility 0s; }
@@ -224,7 +225,11 @@ section > :not(.linea), .fachada > :not(.linea), .donde-texto > :not(.linea), .p
 .detalle dt { font-size: var(--t5); color: var(--sobre-noche); }
 .preocupa .fin { margin-top: 2.5rem; }
 @media (max-width: 899px) {
-  .caso { padding-right: .9rem; transition: padding .8s var(--suave), margin .8s var(--suave); }
+  /* aquí nada cambia de tamaño poco a poco: el recorrido lo hace main.js de una sola vez */
+  .caso { padding-right: .9rem; }
+  .detalle, .caso.abierta .detalle { transition: none; }
+  .caso button { transition-duration: .3s; }
+  .preocupa::after { content: ""; position: absolute; top: 100%; left: calc(var(--riel) - var(--tubo) / 2); width: var(--tubo); height: 20rem; background: #343b3d; } /* el tallo no se corta si la sección siguiente llega un poco más tarde */
   .caso.abierta { padding-block: .9rem 1.6rem; margin-block: .5rem 1rem; }
   .caso.abierta:first-child { margin-top: 0; }
 }
@@ -426,6 +431,7 @@ section > :not(.linea), .fachada > :not(.linea), .donde-texto > :not(.linea), .p
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .js .m-luz > * { stroke-dashoffset: 0; } .js .resplandor { opacity: .62; }
+  .caso, .caso * { transition: none !important; } /* la lista se mide nada más abrirse */
   .fila { overflow: visible; border: 0 !important; }
   .cinta { width: auto; display: block; }
   .resena { width: auto; max-width: 62ch; border-right: 0; border-top: 1px solid var(--filete); margin-inline: var(--x) var(--margen); padding-left: 0; }

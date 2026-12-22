@@ -52,7 +52,7 @@ window.Linea = function (quieto) {
 
   // un tramo; ruta(ayuda) devuelve una lista de trazos, cada uno con sus puntos
   function anadir(sec, ruta) {
-    var t = { sec: sec, ruta: ruta, svg: lienzo(sec), dia: sec.dataset.amb === "dia", trazos: [], vivo: 0 };
+    var t = { sec: sec, ruta: ruta, svg: lienzo(sec), dia: sec.dataset.amb === "dia", trazos: [] };
     tramos.push(t); medir(t);
     new ResizeObserver(function () { medir(t); pedir(); }).observe(sec);
     return t;
@@ -64,11 +64,11 @@ window.Linea = function (quieto) {
       caja: function (n) { var r = n.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, d: r.right - o.left, b: r.bottom - o.top, w: r.width, h: r.height }; }
     }).forEach(function (pts, i) {
       var z = t.trazos[i] || (t.trazos[i] = { capa: capa(t.svg, t.dia), l: 0 });
-      var entero = quieto || z.fijo || (z.t && z.l >= z.t.L - .5); // si estaba entero, lo sigue estando con la forma nueva
+      var entero = quieto || (z.fijo && !z.nace) || (z.t && z.l >= z.t.L - .5); // si estaba entero, lo sigue estando con la forma nueva
       z.t = trazar(pts); if (entero) z.l = z.t.L; dibujar(z.capa, z.t); encender(z.capa, z.l, z.t.L);
     });
   }
-  function poner(z, l) { if (l !== z.l) { z.l = l; encender(z.capa, l, z.t.L); } }
+  function poner(z, l) { if (l >= z.t.L - .5) z.nace = false; if (l !== z.l) { z.l = l; encender(z.capa, l, z.t.L); } }
 
   function paso(ahora) {
     cuadro = 0; if (quieto) return;
@@ -76,13 +76,12 @@ window.Linea = function (quieto) {
     // la punta de la luz va al 74 % de la pantalla; al final de la página baja del todo, para llegar al pie
     var frente = vh - Math.max(0, Math.min(vh * .26, d.documentElement.scrollHeight - vh - scrollY));
     antes = ahora;
-    tramos.forEach(function (t) { if (t.vivo > ahora) { medir(t); sigue = true; } else if (t.vivo) { t.vivo = 0; medir(t); } });
     tramos.map(function (t) { return t.sec.getBoundingClientRect(); }).forEach(function (r, i) {
       var t = tramos[i];
       if (r.bottom < 0 || r.top > vh) return t.trazos.forEach(function (z) { z.fijo = false; poner(z, r.bottom < 0 ? z.t.L : 0); }); // fuera de la pantalla no hace falta animar
       t.trazos.forEach(function (z) {
         z.meta = longitudEn(z.t, frente - r.top);
-        if (z.meta >= z.t.L - .5) z.fijo = false; // la luz ya ha llegado: vuelve a seguir al scroll
+        if (z.meta >= z.t.L - .5 && !z.nace) z.fijo = false; // la luz ya ha llegado: vuelve a seguir al scroll
         if (z.fijo) z.meta = z.t.L;
       });
       vistos.push(t);
@@ -91,7 +90,8 @@ window.Linea = function (quieto) {
     function mover(t, signo) {
       t.trazos.forEach(function (z) {
         var falta = (z.meta - z.l) * signo; if (falta <= .5) return;
-        var va = Math.min(falta, Math.max(falta * (1 - Math.exp(-dt / .3)), 420 * dt)); poner(z, z.l + va * signo);
+        if (z.nace && z.desde > ahora) { sigue = true; return; }
+        var va = Math.min(falta, Math.max(falta * (1 - Math.exp(-dt / .3)), (z.nace ? 700 : 420) * dt)); poner(z, z.l + va * signo);
         if (falta - va > .5) sigue = true;
       });
     }
@@ -117,7 +117,16 @@ window.Linea = function (quieto) {
 
   return {
     anadir: anadir, pedir: pedir, trazar: trazar, capa: function (s) { return capa(lienzo(s)); }, dibujar: dibujar, encender: encender, tramos: tramos,
-    seguir: function (t, ms) { if (quieto) return medir(t); t.vivo = performance.now() + ms; pedir(); }, // la forma cambia: redibuja mientras dura
+    medir: medir,
+    // un trazo en su propio lienzo, para poder moverlo aparte
+    separar: function (t, i) { var c = t.trazos[i].capa, s = lienzo(t.sec); s.appendChild(c.tubo); s.appendChild(c.g); c.svg = s; },
+    // un trazo se apaga donde está y vuelve a dibujarse desde el tallo en su sitio nuevo
+    apagar: function (t, i, ms) { var c = t.trazos[i].capa; [c.g, c.tubo].forEach(function (n) { n.animate([{ opacity: 0 }], { duration: ms, fill: "forwards" }); }); },
+    renacer: function (t, i, ms) {
+      var z = t.trazos[i], c = z.capa; [c.g, c.tubo].forEach(function (n) { n.getAnimations().forEach(function (a) { a.cancel(); }); });
+      z.fijo = z.nace = true; z.l = 0; z.desde = performance.now() + ms; medir(t); pedir();
+      c.tubo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 420, fill: "backwards" });
+    },
     riel: function () { return sonda.offsetWidth; }
   };
 };
