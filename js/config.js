@@ -117,7 +117,7 @@ window.CONFIG = {
       nombre: "Dr. Luis Berlanga",
       rotulo: ["Dr. Luis", "Berlanga"],
       especialidad: "Medicina estética",
-      datos: ["Fundador de la clínica.", "Socio numerario de la SEME (n.º 2550).", "N.º de colegiado 464623218."],
+      datos: ["Fundador de la clínica.", "Socio numerario de la SEME (n.º\u00a02550).", "N.º de colegiado 464623218."],
       cita: "",
       foto: "",
     },

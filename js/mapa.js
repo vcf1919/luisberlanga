@@ -32,21 +32,21 @@ window.Mapa = function (caja, C, quieto) {
       style: {
         version: 8, glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
         sources: { o: { type: "vector", url: "https://tiles.openfreemap.org/planet" }, casa: { type: "geojson", data: { type: "FeatureCollection", features: [] } } },
-        light: { anchor: "map", position: [1.4, 210, 35], color: "#dfe6f2", intensity: .32 },
+        light: { anchor: "map", position: [1.4, 210, 35], color: "#eef0ee", intensity: .32 },
         layers: [
-          { id: "fondo", type: "background", paint: { "background-color": "#0d1524" } },
-          { id: "verde", type: "fill", source: "o", "source-layer": "landcover", paint: { "fill-color": "#101b2a" } },
-          { id: "agua", type: "fill", source: "o", "source-layer": "water", paint: { "fill-color": "#070c16" } },
-          via("menor", ["minor", "service", "track", "path"], 7, "#18233a"),
-          via("media", ["tertiary", "secondary"], 13, "#1f2c45"),
-          via("mayor", ["primary", "trunk", "motorway"], 17, "#263550"),
-          { id: "tren", type: "line", source: "o", "source-layer": "transportation", filter: ["==", ["get", "class"], "rail"], paint: { "line-color": "#2b3950", "line-width": 1.5, "line-dasharray": [4, 3] } },
+          { id: "fondo", type: "background", paint: { "background-color": "#171c1e" } },
+          { id: "verde", type: "fill", source: "o", "source-layer": "landcover", paint: { "fill-color": "#1b2123" } },
+          { id: "agua", type: "fill", source: "o", "source-layer": "water", paint: { "fill-color": "#0f1314" } },
+          via("menor", ["minor", "service", "track", "path"], 7, "#252c2e"),
+          via("media", ["tertiary", "secondary"], 13, "#2d3537"),
+          via("mayor", ["primary", "trunk", "motorway"], 17, "#363f42"),
+          { id: "tren", type: "line", source: "o", "source-layer": "transportation", filter: ["==", ["get", "class"], "rail"], paint: { "line-color": "#3a4447", "line-width": 1.5, "line-dasharray": [4, 3] } },
           { id: "edificios", type: "fill-extrusion", source: "o", "source-layer": "building", minzoom: 14,
-            paint: { "fill-extrusion-color": "#4a5458", "fill-extrusion-height": ["coalesce", ["get", "render_height"], 8], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-vertical-gradient": true } },
+            paint: { "fill-extrusion-color": "#4d575a", "fill-extrusion-height": ["coalesce", ["get", "render_height"], 8], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-vertical-gradient": true } },
           { id: "casa", type: "fill-extrusion", source: "casa", paint: { "fill-extrusion-color": "#ffd99a", "fill-extrusion-height": ["+", ["get", "h"], .6], "fill-extrusion-base": 0 } },
           { id: "calles", type: "symbol", source: "o", "source-layer": "transportation_name", minzoom: 15,
             layout: { "symbol-placement": "line", "text-field": ["coalesce", ["get", "name:es"], ["get", "name"]], "text-font": ["Noto Sans Regular"], "text-size": 13 },
-            paint: { "text-color": "#c3cbd6", "text-halo-color": "#0d1524", "text-halo-width": 1.6 } }
+            paint: { "text-color": "#cdd3d4", "text-halo-color": "#171c1e", "text-halo-width": 1.6 } }
         ]
       }
     });
