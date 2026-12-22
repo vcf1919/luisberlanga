@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 proyecto="${1:-berlanga}"; salida="$(mktemp -d)"
-git archive HEAD | tar -x -C "$salida"
-rm -rf "$salida/tools" "$salida/README.md" "$salida/.gitignore"
+[ -f assets/fuentes/Switzer-Variable.woff2 ] || tools/fuente.sh
+git archive HEAD -- . ":!tools" ":!README.md" ":!.gitignore" | tar -x -C "$salida"
+cp assets/fuentes/Switzer-Variable.woff2 assets/fuentes/LICENCIA-switzer-FFL.txt "$salida/assets/fuentes/"
 npx --yes wrangler@4 pages project create "$proyecto" --production-branch=main || true
 npx --yes wrangler@4 pages deploy "$salida" --project-name="$proyecto" --branch=main --commit-dirty=true

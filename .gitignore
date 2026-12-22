@@ -2,3 +2,5 @@ assets/raw/
 .DS_Store
 node_modules/
 .wrangler/
+assets/fuentes/Switzer-Variable.woff2
+assets/fuentes/LICENCIA-switzer-FFL.txt

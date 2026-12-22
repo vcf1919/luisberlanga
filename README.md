@@ -7,6 +7,7 @@ Web de una página en HTML, CSS y JavaScript, sin compilación. Publicar el dire
 - `js/main.js`: comportamiento. `js/mapa.js`: mapa, se carga al acercarse.
 - `tools/imagenes.py`: genera las fotos de `assets/img/` desde `assets/raw/` (no se publica ni se sube).
 - `tools/relieve-fijo.js`: imágenes fijas del relieve.
+- `tools/fuente.sh`: descarga la tipografía Switzer (no va en el repositorio por su licencia).
 - `tools/publicar.sh`: despliegue en Cloudflare Pages.
 
 Ver en local: `python3 -m http.server` y abrir `http://localhost:8000`.
