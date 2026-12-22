@@ -59,19 +59,19 @@ window.CONFIG = {
       nombre: "Líneas de expresión",
       tratamientos: ["Neuromoduladores", "Ácido hialurónico", "Mesoterapia"],
       valora: "Medicina estética",
-      frase: "Su efecto aparece de forma progresiva en unos días.",
+      frase: "Cada paciente responde de forma distinta a un mismo tratamiento.", // suya, Instagram 20/11/2026
     },
     {
       nombre: "Labios, nariz y mandíbula",
       tratamientos: ["Aumento de labios", "Rinomodelación", "Marcación mandibular", "Armonización"],
       valora: "Medicina estética",
-      frase: "A veces la respuesta es poner menos, o no poner.",
+      frase: "No siempre buscamos el mismo resultado.", // suya, Instagram 14/07/2026
     },
     {
       nombre: "Ojeras y surcos",
       tratamientos: ["Tratamiento de ojeras", "Surcos nasogenianos", "Pómulos"],
       valora: "Medicina estética",
-      frase: "Se valora el rostro entero, no solo la zona.",
+      frase: "No todas las ojeras se tratan de la misma manera.", // suya, Instagram 13/11/2026
     },
     {
       nombre: "Manchas y textura",
@@ -100,12 +100,13 @@ window.CONFIG = {
   ],
 
   // ---- Cuatro preguntas antes de decidir --------------------------------------
-  // CONFIRMAR CON EL DOCTOR: son compromisos en nombre de la clínica.
+  // Preguntas y respuestas publicadas por la clínica el 18/11/2026:
+  // https://www.instagram.com/clinicasdrluisberlanga/p/Df4UEPKGyTt/
   preguntas: [
-    { p: "¿Quién me lo va a hacer?", r: "Un médico de la clínica. Te decimos su nombre antes de empezar." }, // CONFIRMAR CON EL DOCTOR
-    { p: "¿Qué producto me van a poner?", r: "Te lo explicamos en la valoración." }, // CONFIRMAR CON EL DOCTOR
-    { p: "¿Me han valorado antes?", r: "Siempre. Sin valoración no hay tratamiento médico." }, // CONFIRMAR CON EL DOCTOR
-    { p: "¿Quién me atiende si algo no sale como esperaba?", r: "Nosotros. El seguimiento forma parte del tratamiento." }, // CONFIRMAR CON EL DOCTOR
+    { p: "¿Quién me lo va a hacer?", r: "Un tratamiento médico lo hace un médico, en un centro sanitario autorizado." },
+    { p: "¿Qué producto me van a poner?", r: "Puedes pedir ver la caja y su etiqueta. Es tu derecho saberlo." },
+    { p: "¿Me han valorado antes?", r: "Un buen tratamiento empieza por mirar tu cara, no por el precio." },
+    { p: "¿Quién me atiende si algo no sale como esperaba?", r: "Las revisiones y el seguimiento también forman parte del tratamiento." },
   ],
 
   // ---- Quién te ve --------------------------------------------------------------
@@ -117,24 +118,41 @@ window.CONFIG = {
       nombre: "Dr. Luis Berlanga",
       rotulo: ["Dr. Luis", "Berlanga"],
       especialidad: "Medicina estética",
-      datos: ["Fundador de la clínica.", "Socio numerario de la SEME (n.º\u00a02550).", "N.º de colegiado 464623218."],
-      cita: "",
+      // Formación: Instagram 20/02/2026. SEME y colegiado: ficha pública de la SEME.
+      datos: ["Fundador de la clínica.", "Especialista en Medicina de Familia (MIR).", "Máster en Medicina Estética, Universidad CEU Cardenal\u00a0Herrera.", "Socio numerario de la SEME (n.º\u00a02550).", "N.º de colegiado 464623218."],
+      cita: "El tratamiento no termina cuando sales de la consulta.", // Instagram 20/11/2026
       foto: "",
     },
     {
       visible: true,
-      nombre: "Dr. Lavernia",
-      rotulo: ["Dr. Lavernia"],
+      nombre: "Dr. Ernesto Lavernia",
+      rotulo: ["Dr. Ernesto", "Lavernia"],
       especialidad: "Dermatología",
-      datos: ["Especializado en cáncer de piel y cirugía dermatológica."],
-      cita: "No hay dos pieles iguales ni dos pacientes iguales.",
+      datos: ["Formado en el Hospital Vall d'Hebron de\u00a0Barcelona.", "Especializado en cáncer de piel y cirugía dermatológica."], // Instagram 15/04 y 10/11/2026
+      // CONFIRMAR de oído: sale de los subtítulos de https://www.instagram.com/dr.luisberlanga/reel/DZdNe-3IQg9/
+      cita: "Tengo la especialidad más bonita del mundo, que es el manejo de la piel en todos sus aspectos.",
       foto: "",
     },
-    // CONFIRMAR: faltan nombre completo y especialidad. Pasar a visible: true al tenerlos.
-    { visible: false, nombre: "Dra. Ana", rotulo: ["Dra. Ana"], especialidad: "", datos: [], cita: "", foto: "" },
-    { visible: false, nombre: "Dr. Barrios", rotulo: ["Dr. Barrios"], especialidad: "", datos: [], cita: "", foto: "" },
+    {
+      visible: true, // presentada por la clínica el 16/10/2026. CONFIRMAR n.º de colegiado
+      nombre: "Dra. Ana Muñoz",
+      rotulo: ["Dra. Ana", "Muñoz"],
+      especialidad: "Medicina estética",
+      datos: ["Especializada en armonización y rejuvenecimiento facial."],
+      cita: "",
+      foto: "",
+    },
+    {
+      visible: false, // CONFIRMAR que sigue en la clínica: solo aparece el 10/06/2026
+      nombre: "Dr. Jolbert Barrios",
+      rotulo: ["Dr. Jolbert", "Barrios"],
+      especialidad: "Medicina estética y láser",
+      datos: [],
+      cita: "",
+      foto: "",
+    },
   ],
-  cabina: { titulo: "Equipo de cabina", nombres: "Claudia, Cinthia, Lucía y Sara." },
+  cabina: { titulo: "En Berlanga Beauty Concept", nombres: "Claudia, Cinthia, Lucía y Sara." },
 
   // ---- Berlanga Beauty Concept --------------------------------------------------
   beauty: {

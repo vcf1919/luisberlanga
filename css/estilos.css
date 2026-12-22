@@ -248,6 +248,7 @@ section > :not(.linea), .fachada > :not(.linea), .donde-texto > :not(.linea), .p
 .persona blockquote { font-size: var(--t3); line-height: 1.35; margin-top: 1rem; max-width: 26ch; }
 .persona img { width: 100%; max-width: 18rem; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 1.5rem; }
 .cabina { padding-top: 2.75rem; }
+.sin-compromiso { margin-top: 1rem; }
 @media (min-width: 900px) {
   .persona { padding: 4rem 9rem 4.25rem 0; margin-right: 0; }
   .persona:nth-child(odd) { margin-right: 11%; }
