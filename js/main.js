@@ -140,8 +140,17 @@
   }, { passive: true });
   tarjeta.addEventListener("pointerleave", function () { tj.tocando = false; pedirDia(); });
 
-  /* ======================= la clínica: anochece con el scroll ======================= */
-  var noche = $(".anochecer"), plano = $(".plano");
+  /* ======================= la clínica: anochece ======================= */
+  // el scroll solo decide cuándo; encenderse lleva su propio tiempo, como en la calle
+  var noche = $(".anochecer"), escena = $(".escena"), plano = $(".plano");
+  if (!quieto.matches) {
+    ["rotulo", "lamas", "puerta"].forEach(function (z) { var c = $(".de-dia").cloneNode(true); c.classList.add(z); plano.appendChild(c); });
+    noche.classList.add("viva");
+  }
+  function anochecer(si) {
+    if (si === (noche.dataset.amb === "noche")) return;
+    noche.dataset.amb = si ? "noche" : "dia"; noche.classList.toggle("noche", si); noche.classList.toggle("dia", !si);
+  }
 
   /* ======================= tarjeta y anochecer, un solo bucle ======================= */
   var pend = 0;
@@ -160,13 +169,10 @@
     if (!quieto.matches) {
       var n = noche.getBoundingClientRect();
       if (n.bottom > 0 && n.top < vh * 1.2) {
-        var a = lim(-n.top / (n.height - vh), 0, 1), W = Math.max(vh, vw * .75) * 4 / 3, medio = vw / 2 / W;
-        var c1 = paso(.02, .15, a), c2 = paso(.12, .3, a), hora = function (d2, az, no) { return Math.round(mez(mez(d2, az, c1), no, c2)); }; // día, azul del ladrillo al anochecer, noche
-        plano.parentNode.style.setProperty("--cielo", "rgb(" + [hora(233, 98, 21), hora(234, 126, 25), hora(230, 172, 27)] + ")");
-        plano.style.setProperty("--n", paso(.07, .6, a).toFixed(3));
-        plano.style.setProperty("--b", mez(1, .3, paso(.05, .6, a)).toFixed(3));
-        plano.style.setProperty("--d", (1 - paso(.36, .7, a)).toFixed(3));
-        plano.style.setProperty("--foco", (lim(mez(.712, .47, paso(.55, 1, a)), medio, 1 - medio) * 100).toFixed(2) + "%");
+        var a = lim(-n.top / (n.height - vh), 0, 1), E = escena.clientWidth, W = plano.offsetWidth;
+        anochecer(a > (noche.dataset.amb === "noche" ? .14 : .22));
+        // encuadre: el rótulo entero y, si no cabe todo, un paseo hasta la puerta
+        plano.style.setProperty("--viaje", (-lim(mez(E < W * .7 ? .39 : .46, E < W * .7 ? .72 : .46, paso(.5, .95, a)) * W - E / 2, 0, Math.max(0, W - E))).toFixed(1) + "px");
       }
     }
     cabecera(); if (sigue) pedirDia();
@@ -300,7 +306,11 @@
     return [tallo(a), lobulo(a, a.caja($(".par")).y - 48, a.caja($$(".par").pop()).b + 44, x, 110)];
   });
   linea.anadir($(".beauty"), recto);
-  linea.anadir($(".clinica-cab"), function (a) { return [[[a.riel, -1], [a.riel, a.H - 30], [a.W + 10, a.H - 30]]]; });
+  linea.anadir($(".fachada"), function (a) { // en el móvil entra en la foto por arriba; en escritorio, a la altura del rótulo
+    var e = a.caja(escena), y = e.x > 40 ? Math.min(e.y + plano.offsetHeight * .285, a.caja($("#t-clinica")).y - 26) : e.y; // sin pisar el título
+    return [e.x > 40 ? [[a.riel, -1], [a.riel, y], [e.x + 1, y]] : [[a.riel, -1], [a.riel, y]]];
+  });
+  if (!quieto.matches) { anochecer(false); pedirDia(); }
   linea.anadir($(".recepcion"), recto);
   linea.anadir($(".opiniones"), function (a) { var f = a.caja($(".filas")); return [[[a.riel, -1], [a.riel, f.y - 26], [a.W + 10, f.y - 26]]]; });
   linea.anadir($(".cita"), function (a) { return [[[a.W + 10, 46], [a.riel, 46], [a.riel, a.H + 1]]]; });
