@@ -230,23 +230,29 @@
   });
   function irA(h) { var n = $(h); if (!n) return; n.scrollIntoView(); history.replaceState(null, "", h); n.setAttribute("tabindex", "-1"); n.focus({ preventScroll: true }); }
 
-  /* ======================= opiniones ======================= */
-  if (!C.resenasVisibles) $("#opiniones .filas").hidden = $("[data-parar]").hidden = true;
-  else {
-    var mitad = Math.ceil(C.resenas.length / 2), filas = $$(".fila");
-    [C.resenas.slice(0, mitad), C.resenas.slice(mitad)].forEach(function (g, i) {
-      var cinta = $(".cinta", filas[i]), copias = quieto.matches ? 1 : (i ? 4 : 2), total = 0;
-      for (var c = 0; c < copias; c++) g.forEach(function (r) {
-        var f = el("blockquote", "resena"), an = lim(Math.round(r.texto.length / 6.2) * .53, 17, 31);
-        f.style.setProperty("--w", an + "rem"); if (c) f.setAttribute("aria-hidden", "true"); else total += an;
-        f.appendChild(el("p", "", r.texto + (r.sigue ? "…" : ""))); f.appendChild(el("cite", "", r.nombre)); cinta.appendChild(f);
-      });
-      cinta.style.setProperty("--copias", copias); cinta.style.setProperty("--dura", Math.round(total * .95) + "s");
-    });
-    var parar = $("[data-parar]"), fs = $(".filas");
-    if (quieto.matches) parar.hidden = true;
-    parar.addEventListener("click", function () { var p = fs.classList.toggle("parada"); parar.textContent = p ? "Reanudar" : "Parar"; });
-    fs.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { fs.classList.add("parada"); parar.textContent = "Reanudar"; } });
+  /* ======================= opiniones: un lóbulo por reseña, se pasan con el dedo ======================= */
+  var pista = $(".pista"), lobs = [], leida = 0, pasaN = $(".pasar p"), pasaB = $$("[data-pasa]");
+  if (!C.resenasVisibles) pista.hidden = $(".pasar").hidden = true;
+  else C.resenas.forEach(function (r) {
+    var li = el("li", "resena"), p = el("p"), t = r.texto + (r.sigue ? "…" : ""), k = C.fraseEncendida && r.clave ? t.indexOf(r.clave) : -1;
+    if (k < 0) p.textContent = t; else { p.append(t.slice(0, k), el("mark", "", r.clave), t.slice(k + r.clave.length)); }
+    li.style.setProperty("--w", lim(19 + t.length * .045, 24, 33) + "rem");
+    li.appendChild(p); li.appendChild(el("cite", "", r.nombre)); pista.appendChild(li); lobs.push({ li: li, f: 0 });
+  });
+  if (lobs.length) { // en escritorio, el hueco que deja la última lleva a las demás
+    var mas = el("li", "resenas-mas"), en = el("a", "", "Las otras " + (C.google.resenas - lobs.length) + ", en Google"); en.href = $("[data-google]").href; en.target = "_blank"; en.rel = "noopener"; mas.appendChild(en); pista.appendChild(mas);
+  }
+  function leer(n) {
+    leida = n; lobs.forEach(function (o, i) { o.li.classList.toggle("activa", i === n); });
+    pasaN.textContent = n + 1 + " de " + lobs.length;
+    pasaB[0].setAttribute("aria-disabled", n === 0); pasaB[1].setAttribute("aria-disabled", n === lobs.length - 1);
+  }
+  function pasarA(n) { n = lim(n, 0, lobs.length - 1); pista.scrollTo({ left: lobs[n].li.offsetLeft - lobs[0].li.offsetLeft, behavior: quieto.matches ? "auto" : "smooth" }); }
+  if (lobs.length) {
+    leer(0);
+    pasaB.forEach(function (b) { b.addEventListener("click", function () { pasarA(leida + +b.dataset.pasa); }); });
+    pista.addEventListener("keydown", function (e) { var s2 = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (s2) { e.preventDefault(); pasarA(leida + s2); } });
+    lobs.forEach(function (o, i) { o.li.addEventListener("click", function () { if (i !== leida) pasarA(i); }); });
   }
 
   /* ======================= pedir valoración ======================= */
@@ -335,8 +341,36 @@
   });
   if (!quieto.matches) { anochecer(false); pedirDia(); }
   linea.anadir($(".recepcion"), recto);
-  linea.anadir($(".opiniones"), function (a) { var f = a.caja($(".filas")); return [[[a.riel, -1], [a.riel, f.y - 26], [a.W + 10, f.y - 26]]]; });
-  linea.anadir($(".cita"), function (a) { return [[[a.W + 10, 46], [a.riel, 46], [a.riel, a.H + 1]]]; });
+  linea.anadir($(".opiniones"), recto);
+  linea.anadir($(".cita"), recto);
+  // la luz de las reseñas: se dibuja en la que se está leyendo y se recoge en la anterior
+  var cuadroR = 0, antesR = 0;
+  lobs.forEach(function (o) { o.capa = linea.capa(o.li); });
+  function medirResenas() {
+    lobs.forEach(function (o, i) {
+      var w = o.li.offsetWidth, h = o.li.offsetHeight, x0 = i ? -lobs[i - 1].r : 0; o.r = Math.min(h / 2, ancho.matches ? 150 : 84);
+      o.t = linea.trazar([[x0, 0], [w, 0, o.r], [w, h, o.r], [x0, h]]); linea.dibujar(o.capa, o.t); linea.encender(o.capa, o.f * o.t.L, o.t.L);
+    });
+    pista.style.setProperty("--ultimo", lobs[lobs.length - 1].li.offsetWidth + "px");
+  }
+  function pasoResenas(t) {
+    var dt = antesR ? Math.min((t - antesR) / 1000, .05) : .016, sigue = false, llega = pista.getBoundingClientRect().top < innerHeight * .66; antesR = t;
+    lobs.forEach(function (o, i) {
+      var m = llega && i === leida ? 1 : 0, va = Math.abs(m - o.f); if (!va) return;
+      va = quieto.matches ? va : Math.min(va, Math.max(va * (1 - Math.exp(-dt / (m ? .28 : .12))), .6 * dt));
+      o.f = Math.abs(m - o.f) - va < .001 ? m : o.f + (m > o.f ? va : -va); linea.encender(o.capa, o.f * o.t.L, o.t.L); if (o.f !== m) sigue = true;
+    });
+    cuadroR = 0; if (sigue) pedirResenas(); else antesR = 0;
+  }
+  function pedirResenas() { if (!cuadroR) cuadroR = requestAnimationFrame(pasoResenas); }
+  if (lobs.length) {
+    medirResenas(); new ResizeObserver(function () { medirResenas(); pedirResenas(); }).observe(pista);
+    pista.addEventListener("scroll", function () {
+      var x = pista.scrollLeft + lobs[0].li.offsetLeft, n = 0; lobs.forEach(function (o, i) { if (Math.abs(o.li.offsetLeft - x) < Math.abs(lobs[n].li.offsetLeft - x)) n = i; });
+      if (n !== leida) leer(n); pedirResenas();
+    }, { passive: true });
+    addEventListener("scroll", pedirResenas, { passive: true }); pedirResenas();
+  }
   linea.anadir($(".donde-texto"), recto);
   var pie = linea.anadir($(".pie"), function (a) {
     var s2 = a.caja($(".p1 svg")), x = s2.x + (276 - 50) / 764 * s2.w, y = s2.y + (93 - 42) / 764 * s2.h;

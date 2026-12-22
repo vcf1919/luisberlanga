@@ -165,14 +165,17 @@ window.CONFIG = {
   // Copia literal de Google, sin corregir nada. Son fragmentos.
   // sigue: true añade "…" al final. CONFIRMAR en la ficha cuáles continúan.
   resenasVisibles: true,
+  // clave: la frase que se ilumina. Tiene que estar copiada tal cual del texto. Con fraseEncendida: false no se ilumina ninguna.
+  // La de carmen acebron nombra al Dr. Barrios: va la última hasta confirmar que sigue en la clínica.
+  fraseEncendida: true,
   resenas: [
-    { nombre: "Eva Giner", sigue: false, texto: "Llevo años confiando en esta clínica para mis tratamientos de medicina estética y no puedo estar más satisfecha. El doctor es un gran profesional, con una amplia experiencia, siempre honesto en sus recomendaciones y con un trato cercano que transmite muchísima confianza." },
-    { nombre: "jessica tripiana", sigue: false, texto: "Era la primera vez que me hacía un tratamiento de este estilo y quería hacerlo con el mejor! El Dr Berlanga es un auténtico profesional, me recomendó lo que yo necesitaba, siendo objetivo y sincero. Llegué a él por las valoraciones y son totalmente ciertas! Recomendable 100%." },
-    { nombre: "Laura n", sigue: false, texto: "Quiero destacar especialmente a Luis. Se nota que tiene una gran experiencia, transmite muchísima seguridad y confianza, explica todo con claridad y trabaja con una precisión increíble." },
-    { nombre: "carmen acebron", sigue: false, texto: "Me atendió el Dr. Barrios que es super profesional y comprometido con su trabajo. Mira por tu salud y belleza, siempre diciéndote las cosas claras y sinceras." },
-    { nombre: "Salome Lomouri", sigue: false, texto: "Mi experiencia en la Clínica Dr. Berlanga ha sido excelente. Destacaría la profesionalidad, el trato cercano y amable, así como la atención y dedicación de todo el equipo. Te hacen sentir en buenas manos desde el primer momento, transmitiendo confianza y tranquilidad. Sin duda, una clínica totalmente recomendable." },
-    { nombre: "Victoria Caballero Candel", sigue: false, texto: "He quedado muy contenta con el tratamiento facial que me ha hecho Lucía. Me he sentido muy cómoda gracias a su gran profesionalidad y cercanía." },
-    { nombre: "Toni Sanchez Vivas", sigue: false, texto: "Quiero destacar el excelente trato de Lucía. Es una chica encantadora ,muy profesional amable y atenta en todo momento te hace sentir cómodo y tranquilo,explica todo con mucha paciencia y realiza su trabajo con mu chisimo cuidado ." },
+    { nombre: "jessica tripiana", sigue: false, clave: "me recomendó lo que yo necesitaba, siendo objetivo y sincero", texto: "Era la primera vez que me hacía un tratamiento de este estilo y quería hacerlo con el mejor! El Dr Berlanga es un auténtico profesional, me recomendó lo que yo necesitaba, siendo objetivo y sincero. Llegué a él por las valoraciones y son totalmente ciertas! Recomendable 100%." },
+    { nombre: "Eva Giner", sigue: false, clave: "siempre honesto en sus recomendaciones", texto: "Llevo años confiando en esta clínica para mis tratamientos de medicina estética y no puedo estar más satisfecha. El doctor es un gran profesional, con una amplia experiencia, siempre honesto en sus recomendaciones y con un trato cercano que transmite muchísima confianza." },
+    { nombre: "Laura n", sigue: false, clave: "explica todo con claridad", texto: "Quiero destacar especialmente a Luis. Se nota que tiene una gran experiencia, transmite muchísima seguridad y confianza, explica todo con claridad y trabaja con una precisión increíble." },
+    { nombre: "Victoria Caballero Candel", sigue: false, clave: "Me he sentido muy cómoda", texto: "He quedado muy contenta con el tratamiento facial que me ha hecho Lucía. Me he sentido muy cómoda gracias a su gran profesionalidad y cercanía." },
+    { nombre: "Salome Lomouri", sigue: false, clave: "Te hacen sentir en buenas manos desde el primer momento", texto: "Mi experiencia en la Clínica Dr. Berlanga ha sido excelente. Destacaría la profesionalidad, el trato cercano y amable, así como la atención y dedicación de todo el equipo. Te hacen sentir en buenas manos desde el primer momento, transmitiendo confianza y tranquilidad. Sin duda, una clínica totalmente recomendable." },
+    { nombre: "Toni Sanchez Vivas", sigue: false, clave: "explica todo con mucha paciencia", texto: "Quiero destacar el excelente trato de Lucía. Es una chica encantadora ,muy profesional amable y atenta en todo momento te hace sentir cómodo y tranquilo,explica todo con mucha paciencia y realiza su trabajo con mu chisimo cuidado ." },
+    { nombre: "carmen acebron", sigue: false, clave: "siempre diciéndote las cosas claras y sinceras", texto: "Me atendió el Dr. Barrios que es super profesional y comprometido con su trabajo. Mira por tu salud y belleza, siempre diciéndote las cosas claras y sinceras." },
   ],
 
   // ---- Formulario --------------------------------------------------------------------

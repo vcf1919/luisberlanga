@@ -344,20 +344,36 @@ section > :not(.linea), .fachada > :not(.linea), .donde-texto > :not(.linea), .p
 @media (min-width: 900px) { .recepcion { padding-left: 24%; } }
 
 /* ============ opiniones ============ */
-.opiniones { position: relative; padding-block: var(--aire) 0; overflow: clip; }
-.opiniones-cab { padding-bottom: 4rem; }
+.opiniones { position: relative; padding-block: var(--aire) calc(var(--aire) * .6); overflow: clip; }
+.opiniones-cab { padding-bottom: .75rem; }
 .opiniones-cab div { display: flex; flex-wrap: wrap; gap: .25rem 2rem; align-items: center; margin-top: .75rem; }
 .enlace { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 500; }
 .enlace-b { min-height: 2.75rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
-.fila { border-top: 1px solid var(--filete); overflow: hidden; }
-.fila:last-child { border-bottom: 1px solid var(--filete); }
-.cinta { display: flex; width: max-content; animation: deslizar var(--dura, 120s) linear infinite; }
-.fila:nth-child(2) .cinta { animation-direction: reverse; }
-.filas:hover .cinta, .filas:focus-within .cinta, .filas.parada .cinta { animation-play-state: paused; }
-@keyframes deslizar { to { transform: translateX(calc(-100% / var(--copias, 2))); } }
-.resena { flex: none; width: var(--w, 24rem); max-width: 82vw; padding: 1.75rem 2rem 2rem 1.25rem; border-right: 1px solid var(--filete); display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; }
-.resena cite { font-style: normal; font-size: var(--t5); color: var(--sobre-noche); }
-@media (min-width: 900px) { .resena { padding: 2.25rem 2.5rem 2.5rem 1.75rem; } }
+/* cada reseña es un lóbulo que nace del anterior. Al pasarlas, el borde del último leído cae justo sobre el tallo */
+.opiniones > .linea { z-index: 1; }
+.pista { list-style: none; margin: 0 0 0 calc(var(--riel) - var(--tubo) / 2); padding: 2.25rem 0 2.25rem calc(var(--tubo) / 2); display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: calc(var(--tubo) / 2); scrollbar-width: none; }
+.pista::-webkit-scrollbar { display: none; }
+.resenas-mas { flex: none; width: calc(100% - var(--ultimo, 20rem)); visibility: hidden; }
+.pista:focus-visible { outline-offset: -4px; }
+.resena { position: relative; flex: none; width: 82vw; max-width: 21.5rem; padding: 2.1rem 2rem 2rem calc(var(--x) - var(--riel)); scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+.resena.activa { z-index: 1; }
+.resena > .linea { overflow: visible; }
+.resena p { position: relative; font-size: var(--t3); line-height: 1.34; letter-spacing: -.012em; color: #828d90; transition: color .6s var(--suave); }
+.resena p::before { content: "“"; } .resena p::after { content: "”"; }
+.resena mark { background: none; color: inherit; transition: color .8s .25s var(--suave), text-shadow .8s .25s var(--suave); }
+.resena cite { position: relative; font-style: normal; font-size: var(--t4); color: #828d90; transition: color .6s var(--suave); }
+.resena.activa p, .resena.activa cite { color: var(--sobre-noche); }
+.resena.activa p:not(:has(mark)) { color: var(--blanco); }
+.resena.activa mark { color: var(--nucleo); text-shadow: 0 0 16px rgba(255, 184, 96, .32); }
+@media (max-width: 350px) { .resena p { font-size: var(--t4); } }
+.pasar { display: flex; align-items: center; gap: 1.75rem; padding: .5rem var(--margen) 0 var(--x); }
+.pasar p { margin-left: auto; }
+.pasar [aria-disabled="true"] { color: #828d90; text-decoration-color: transparent; }
+@media (min-width: 900px) {
+  .resena { width: var(--w, 30rem); max-width: none; padding: 3.25rem 4.25rem 3rem calc(var(--x) - var(--riel)); }
+  .resenas-mas { visibility: visible; display: flex; align-items: center; padding-left: 5rem; font-size: var(--t2); letter-spacing: -.026em; font-weight: 500; }
+  .pasar { padding-top: 1rem; } .pasar p { margin-left: 0; }
+}
 
 /* ============ pedir valoración: el lóbulo se enciende paso a paso ============ */
 .cita { padding-block: calc(var(--aire) + 1rem) var(--aire); }
@@ -432,7 +448,4 @@ section > :not(.linea), .fachada > :not(.linea), .donde-texto > :not(.linea), .p
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .js .m-luz > * { stroke-dashoffset: 0; } .js .resplandor { opacity: .62; }
   .caso, .caso * { transition: none !important; } /* la lista se mide nada más abrirse */
-  .fila { overflow: visible; border: 0 !important; }
-  .cinta { width: auto; display: block; }
-  .resena { width: auto; max-width: 62ch; border-right: 0; border-top: 1px solid var(--filete); margin-inline: var(--x) var(--margen); padding-left: 0; }
 }
