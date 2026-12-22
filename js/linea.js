@@ -1,5 +1,6 @@
 /* La línea. Sale del palo de la B y recorre la página como el tubo de luz del rótulo.
-   Cada sección tiene su tramo (el tallo y sus lóbulos); se enciende según bajas y ya no se apaga.
+   Cada sección tiene su tramo (el tallo y sus lóbulos); la luz va y vuelve con el scroll:
+   al bajar avanza y al subir se recoge, siempre a la altura de lo que estás mirando.
    Trazo siempre ortogonal: esquina viva a la izquierda y curva a la derecha, como el monograma. */
 window.Linea = function (quieto) {
   "use strict";
@@ -51,7 +52,7 @@ window.Linea = function (quieto) {
 
   // un tramo; ruta(ayuda) devuelve una lista de trazos, cada uno con sus puntos
   function anadir(sec, ruta) {
-    var t = { sec: sec, ruta: ruta, svg: lienzo(sec), dia: sec.dataset.amb === "dia", trazos: [], lleno: quieto, vivo: 0 };
+    var t = { sec: sec, ruta: ruta, svg: lienzo(sec), dia: sec.dataset.amb === "dia", trazos: [], vivo: 0 };
     tramos.push(t); medir(t);
     new ResizeObserver(function () { medir(t); pedir(); }).observe(sec);
     return t;
@@ -63,31 +64,48 @@ window.Linea = function (quieto) {
       caja: function (n) { var r = n.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, d: r.right - o.left, b: r.bottom - o.top, w: r.width, h: r.height }; }
     }).forEach(function (pts, i) {
       var z = t.trazos[i] || (t.trazos[i] = { capa: capa(t.svg, t.dia), l: 0 });
-      z.t = trazar(pts); dibujar(z.capa, z.t); encender(z.capa, t.lleno || z.lleno ? z.t.L : z.l, z.t.L);
+      var entero = quieto || z.fijo || (z.t && z.l >= z.t.L - .5); // si estaba entero, lo sigue estando con la forma nueva
+      z.t = trazar(pts); if (entero) z.l = z.t.L; dibujar(z.capa, z.t); encender(z.capa, z.l, z.t.L);
     });
   }
-  function llenar(t) { t.lleno = true; t.trazos.forEach(function (z) { z.lleno = true; encender(z.capa, z.t.L, z.t.L); }); t.sec.dispatchEvent(new Event("lineallena")); }
+  function poner(z, l) { if (l !== z.l) { z.l = l; encender(z.capa, l, z.t.L); } }
 
   function paso(ahora) {
-    cuadro = 0; var dt = antes ? Math.min((ahora - antes) / 1000, .05) : .016, sigue = false, frente = innerHeight * .74, libre = true;
+    cuadro = 0; if (quieto) return;
+    var dt = antes ? Math.min((ahora - antes) / 1000, .05) : .016, sigue = false, vh = innerHeight, vistos = [];
+    // la punta de la luz va al 74 % de la pantalla; al final de la página baja del todo, para llegar al pie
+    var frente = vh - Math.max(0, Math.min(vh * .26, d.documentElement.scrollHeight - vh - scrollY));
     antes = ahora;
-    tramos.forEach(function (t) {
-      if (t.vivo > ahora) { medir(t); sigue = true; } else if (t.vivo) { t.vivo = 0; medir(t); }
-      if (t.lleno) return;
-      var r = t.sec.getBoundingClientRect(), todos = true;
-      if (r.bottom < 0) return llenar(t); // ya ha quedado arriba
-      if (t.espera > ahora) { sigue = true; libre = false; }
-      if (!libre || r.top > innerHeight) { libre = false; return; }
+    tramos.forEach(function (t) { if (t.vivo > ahora) { medir(t); sigue = true; } else if (t.vivo) { t.vivo = 0; medir(t); } });
+    tramos.map(function (t) { return t.sec.getBoundingClientRect(); }).forEach(function (r, i) {
+      var t = tramos[i];
+      if (r.bottom < 0 || r.top > vh) return t.trazos.forEach(function (z) { z.fijo = false; poner(z, r.bottom < 0 ? z.t.L : 0); }); // fuera de la pantalla no hace falta animar
       t.trazos.forEach(function (z) {
-        if (z.lleno) return;
-        var falta = longitudEn(z.t, frente - r.top) - z.l;
-        if (falta > .5) {
-          var va = Math.min(falta, Math.max(falta * (1 - Math.exp(-dt / .3)), 420 * dt)); z.l += va; encender(z.capa, z.l, z.t.L);
-          if (falta - va > .5) sigue = true;
-        }
-        if (z.l >= z.t.L - .5) z.lleno = true; else todos = false;
+        z.meta = longitudEn(z.t, frente - r.top);
+        if (z.meta >= z.t.L - .5) z.fijo = false; // la luz ya ha llegado: vuelve a seguir al scroll
+        if (z.fijo) z.meta = z.t.L;
       });
-      if (todos) { llenar(t); sigue = true; } else libre = false;
+      vistos.push(t);
+    });
+    // la misma luz recorre los tramos en orden: hacia abajo, uno tras otro; hacia arriba, al revés
+    function mover(t, signo) {
+      t.trazos.forEach(function (z) {
+        var falta = (z.meta - z.l) * signo; if (falta <= .5) return;
+        var va = Math.min(falta, Math.max(falta * (1 - Math.exp(-dt / .3)), 420 * dt)); poner(z, z.l + va * signo);
+        if (falta - va > .5) sigue = true;
+      });
+    }
+    var libre = true, k;
+    for (k = 0; k < vistos.length && libre; k++) {
+      if (vistos[k].espera > ahora) { sigue = true; break; }
+      mover(vistos[k], 1); libre = vistos[k].trazos.every(function (z) { return z.l >= Math.min(z.meta, z.t.L) - .5; });
+    }
+    for (libre = true, k = vistos.length - 1; k >= 0 && libre; k--) {
+      mover(vistos[k], -1); libre = vistos[k].trazos.every(function (z) { return z.l <= z.meta + .5; });
+    }
+    tramos.forEach(function (t) {
+      var llena = t.trazos.every(function (z) { return z.l >= z.t.L - .5; });
+      if (llena !== !!t.llena) { t.llena = llena; t.sec.dispatchEvent(new Event(llena ? "lineallena" : "lineavacia")); }
     });
     if (sigue) pedir(); else antes = 0;
   }

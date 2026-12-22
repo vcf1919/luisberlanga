@@ -73,7 +73,7 @@
     v2.appendChild(el("dt", "", "Quién lo valora")); v2.appendChild(el("dd", "", c.valora));
     dl.appendChild(a); dl.appendChild(v2); w.appendChild(dl); det.appendChild(w); h.appendChild(b); li.appendChild(h); li.appendChild(det); lista.appendChild(li);
     casos.push(li);
-    b.addEventListener("click", function () { var y = li.getBoundingClientRect().top; if (trPreocupa) trPreocupa.trazos[1].lleno = true; abrir(i); if (!ancho.matches) centrar(li, y); });
+    b.addEventListener("click", function () { var y = li.getBoundingClientRect().top; if (trPreocupa) trPreocupa.trazos[1].fijo = true; abrir(i); if (!ancho.matches) centrar(li, y); });
     b.addEventListener("focus", function () { if (ancho.matches && b.matches(":focus-visible")) abrir(i); });
     var espera; li.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && ancho.matches) espera = setTimeout(function () { abrir(i); }, 110); });
     li.addEventListener("pointerleave", function () { clearTimeout(espera); });
@@ -315,11 +315,13 @@
   linea.anadir($(".opiniones"), function (a) { var f = a.caja($(".filas")); return [[[a.riel, -1], [a.riel, f.y - 26], [a.W + 10, f.y - 26]]]; });
   linea.anadir($(".cita"), function (a) { return [[[a.W + 10, 46], [a.riel, 46], [a.riel, a.H + 1]]]; });
   linea.anadir($(".donde-texto"), recto);
-  linea.anadir($(".pie"), function (a) {
+  var pie = linea.anadir($(".pie"), function (a) {
     var s2 = a.caja($(".p1 svg")), x = s2.x + (276 - 50) / 764 * s2.w, y = s2.y + (93 - 42) / 764 * s2.h;
     return [[[a.riel, -1], [a.riel, s2.y - 22], [x, s2.y - 22, 14], [x, y]]];
-  }).sec.addEventListener("lineallena", function () { $(".pie").classList.add("encendido"); });
-  if (quieto.matches) $(".pie").classList.add("encendido");
+  }).sec; // el monograma del pie se enciende cuando le llega la luz y se apaga cuando se va
+  pie.addEventListener("lineallena", function () { pie.classList.add("encendido"); });
+  pie.addEventListener("lineavacia", function () { pie.classList.remove("encendido"); });
+  if (quieto.matches) pie.classList.add("encendido");
   $(".mono").classList.add("enciende");
   linea.pedir();
 
