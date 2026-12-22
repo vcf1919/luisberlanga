@@ -210,7 +210,7 @@ section > :not(.linea), .clinica-cab > :not(.linea), .donde-texto > :not(.linea)
 
 /* ============ qué te preocupa: la línea enmarca lo que está abierto ============ */
 .preocupa h2 { margin-bottom: 2.5rem; }
-.lista { position: relative; }
+.lista { position: relative; overflow-anchor: none; }
 .caso { position: relative; }
 .caso button { display: block; width: 100%; padding: .8rem 1rem .85rem 0; font-size: var(--t2); font-weight: 500; letter-spacing: -.026em; line-height: 1.08; color: #9ba4a6; transition: color .7s var(--suave); }
 .caso h3 { letter-spacing: 0; }
@@ -224,7 +224,7 @@ section > :not(.linea), .clinica-cab > :not(.linea), .donde-texto > :not(.linea)
 .detalle dt { font-size: var(--t5); color: var(--sobre-noche); }
 .preocupa .fin { margin-top: 2.5rem; }
 @media (max-width: 899px) {
-  .caso { padding-right: 1.4rem; transition: padding .8s var(--suave), margin .8s var(--suave); }
+  .caso { padding-right: .9rem; transition: padding .8s var(--suave), margin .8s var(--suave); }
   .caso.abierta { padding-block: .9rem 1.6rem; margin-block: .5rem 1rem; }
   .caso.abierta:first-child { margin-top: 0; }
 }

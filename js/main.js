@@ -73,7 +73,7 @@
     v2.appendChild(el("dt", "", "Quién lo valora")); v2.appendChild(el("dd", "", c.valora));
     dl.appendChild(a); dl.appendChild(v2); w.appendChild(dl); det.appendChild(w); h.appendChild(b); li.appendChild(h); li.appendChild(det); lista.appendChild(li);
     casos.push(li);
-    b.addEventListener("click", function () { abrir(i); });
+    b.addEventListener("click", function () { var y = li.getBoundingClientRect().top; if (trPreocupa) trPreocupa.trazos[1].lleno = true; abrir(i); if (!ancho.matches) centrar(li, y); });
     b.addEventListener("focus", function () { if (ancho.matches && b.matches(":focus-visible")) abrir(i); });
     var espera; li.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse" && ancho.matches) espera = setTimeout(function () { abrir(i); }, 110); });
     li.addEventListener("pointerleave", function () { clearTimeout(espera); });
@@ -86,6 +86,19 @@
     li.style.setProperty("--sube", lim(li.offsetTop, 0, Math.max(tope - alto, 0)) - li.offsetTop + "px");
     if (trPreocupa) linea.seguir(trPreocupa, 1100);
   }
+  // en el móvil, la pantalla acompaña a la ficha mientras se abre y la deja centrada
+  var cuadroC = 0;
+  function centrar(li, y0) {
+    cancelAnimationFrame(cuadroC);
+    var dura = quieto.matches ? 120 : 900, t0 = 0;
+    cuadroC = requestAnimationFrame(function f(t) {
+      if (!t0) t0 = t;
+      var k = lim((t - t0) / dura, 0, 1), e = quieto.matches ? 1 : 1 - Math.pow(1 - k, 3), r = li.getBoundingClientRect();
+      scrollBy({ top: r.top - mez(y0, Math.max((innerHeight - r.height) / 2, 76), e), behavior: "instant" }); // 76: alto de la cabecera
+      cuadroC = k < 1 ? requestAnimationFrame(f) : 0;
+    });
+  }
+  ["touchstart", "wheel"].forEach(function (n) { addEventListener(n, function () { cancelAnimationFrame(cuadroC); }, { passive: true }); }); // si mueves tú, mandas tú
   abrir(0);
   function reabrir() { abrir(abierto); }
   addEventListener("resize", reabrir); addEventListener("load", reabrir); if (d.fonts) d.fonts.ready.then(reabrir);
