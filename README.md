@@ -8,7 +8,7 @@ Web de una página en HTML, CSS y JavaScript, sin compilación. Publicar el dire
 - `tools/imagenes.py`: genera las fotos de `assets/img/` desde `assets/raw/` (no se publica ni se sube).
 - `tools/relieve-fijo.js`: imágenes fijas del relieve.
 - `tools/fuente.sh`: descarga la tipografía Switzer (no va en el repositorio por su licencia).
-- `tools/publicar.sh`: despliegue en Cloudflare Pages.
+- Despliegue: cada push a la rama de producción se publica solo en Cloudflare Pages (proyecto `clinica-berlanga`). Comando de compilación: `bash tools/fuente.sh || true; rm -rf tools README.md .gitignore` (descarga Switzer y deja fuera lo que no es web).
 
 Ver en local: `python3 -m http.server` y abrir `http://localhost:8000`.
 Probar el estado abierto o cerrado: `?hora=2026-12-22T11:00`.
